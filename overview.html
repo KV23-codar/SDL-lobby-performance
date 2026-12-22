@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVERVIEW PAGE — SDL LOBBY AT A GLANCE</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro">
+    <style>
+        @font-face {
+            font-family: 'Aparajita';
+            src: url('Aparajita.ttf') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #ecf0f1;
+            color: #0000FF;
+            font-family: 'Cambria', Georgia, serif;
+            padding: 18px 20px 32px;
+        }
+
+        .page-container {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        /* सबसे ऊपर सेंटर में "SDL LOBBY AT A GLANCE" */
+        .top-center-header {
+            background-color: #1f4e78;
+            border-bottom: 3px solid #fbc02d;
+            border-radius: 10px;
+            padding: 16px 24px;
+            margin-bottom: 16px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+        }
+
+        .top-center-title {
+            color: #ffe082;
+            font-family: 'Cambria', Georgia, serif;
+            font-size: clamp(22px, 3vw, 34px);
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .top-sub-caption {
+            color: #e3f2fd;
+            font-family: 'Crimson Pro', 'Aparajita', serif;
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        /* Section 1: Single-Column Full-Width Rows */
+        .rows-stack {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+        }
+
+        .row-bar {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 16px;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'Cambria', Georgia, serif;
+            font-size: 15px;
+            color: #0f172a;
+        }
+
+        .row-bar:last-child {
+            border-bottom: none;
+        }
+
+        .row-bar.header-row {
+            background-color: #1f4e78;
+            color: #ffe082;
+            border-bottom: 3px solid #fbc02d;
+            font-weight: 700;
+        }
+
+        .row-bar.data-row {
+            background-color: #ffffff;
+            font-weight: 600;
+        }
+
+        .row-bar.data-row:hover {
+            background-color: #fff8e1;
+        }
+
+        /* Sync Toolbar */
+        .sync-toolbar {
+            margin-top: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            color: #0f172a;
+            font-size: 14px;
+        }
+
+        .sync-btn {
+            background-color: #1f4e78;
+            color: #ffe082;
+            border: 2px solid #fbc02d;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-family: 'Cambria', Georgia, serif;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .sync-btn:hover {
+            background-color: #163a5a;
+        }
+
+        .sync-status {
+            color: #1f4e78;
+            font-weight: 600;
+        }
+
+        /* Tables Styling */
+        .table-section-wrapper {
+            margin-top: 22px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+        }
+
+        .table-no-2-wrapper {
+            margin-top: 0;
+        }
+
+        .glance-section-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Cambria', Georgia, serif;
+            font-size: 15px;
+            color: #0f172a;
+        }
+
+        .glance-section-table .section-banner td {
+            background-color: #1f4e78;
+            color: #ffe082;
+            border-bottom: 3px solid #fbc02d;
+            padding: 10px 16px;
+            text-align: center;
+            font-weight: 700;
+            height: 42px;
+        }
+
+        /* Table 2 se Table 8 tak ki dusri row ko header + halka neela (#d9ecff) */
+        .glance-section-table tbody tr.sub-header-row th,
+        .glance-section-table tbody tr.sub-header-row td {
+            background-color: #d9ecff;
+            color: #0f172a;
+            border: 1px solid #93c5fd;
+            border-bottom: 2px solid #60a5fa;
+            padding: 9px 12px;
+            text-align: center;
+            font-weight: 700;
+            height: 38px;
+        }
+
+        .glance-section-table tbody td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            text-align: center;
+            height: 34px;
+        }
+
+        .glance-section-table tbody tr:nth-child(even):not(.section-banner):not(.sub-header-row) {
+            background-color: #f8fafc;
+        }
+
+        .glance-section-table tbody tr:hover:not(.section-banner):not(.sub-header-row) {
+            background-color: #fff8e1;
+        }
+
+        /* Last Footer Switches: BACK & DOWNLOAD PDF */
+        .bottom-actions-bar {
+            margin-top: 24px;
+            padding: 14px 18px;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .action-switch-btn {
+            background-color: #1f4e78;
+            color: #ffe082;
+            border: 2px solid #fbc02d;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-family: 'Cambria', Georgia, serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .action-switch-btn:hover {
+            background-color: #163a5a;
+            transform: translateY(-1px);
+        }
+
+        .action-switch-btn.back-switch {
+            background-color: #e6eef5;
+            color: #1f4e78;
+            border-color: #1f4e78;
+        }
+
+        .action-switch-btn.back-switch:hover {
+            background-color: #d9ecff;
+        }
+
+        /* Print / Save as PDF Styling (Upar se Table 8 tak clean output) */
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+                color: #000000;
+            }
+
+            .page-container {
+                max-width: 100%;
+            }
+
+            .sync-toolbar,
+            .bottom-actions-bar,
+            .no-print {
+                display: none !important;
+            }
+
+            .top-center-header,
+            .rows-stack,
+            .table-section-wrapper {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container" id="overviewPdfArea">
+        <!-- सबसे ऊपर सेंटर में "SDL LOBBY AT A GLANCE" -->
+        <header class="top-center-header">
+            <h1 class="top-center-title">SDL LOBBY AT A GLANCE</h1>
+            <div class="top-sub-caption">COMBIND CREW LOBBY [ SOUTH EAST CENTRL RAILWAY ] SHAHDOL — OVERVIEW PAGE</div>
+        </header>
+
+        <section class="rows-stack" aria-label="Rows List">
+            <div class="row-bar header-row">SDL LOBBY DATA — CONSOLIDATED REPORT</div>
+            <div class="row-bar data-row">Crew Booking Lobby Shahdol (SECR)</div>
+        </section>
+
+        <div class="sync-toolbar no-print">
+            <span class="sync-status" id="syncStatus">Ready to sync Glance (A50:D65, A68:D74, A77:D82 & A85:D89)</span>
+            <button type="button" class="sync-btn" id="syncNowBtn">Sync Now</button>
+        </div>
+
+        <!-- Table No. 2 -->
+        <div class="table-section-wrapper table-no-2-wrapper">
+            <table class="glance-section-table" id="tableNo2" aria-label="Table No 2">
+                <tbody id="tableNo2Body">
+                    <tr class="section-banner">
+                        <td colspan="4">1. LOBBY FACILITIES</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table No. 3 -->
+        <div class="table-section-wrapper">
+            <table class="glance-section-table" id="tableNo3" aria-label="Table No 3">
+                <tbody id="tableNo3Body">
+                    <tr class="section-banner">
+                        <td colspan="4">2. LOBBY MAINTENANCE</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table No. 4 -->
+        <div class="table-section-wrapper">
+            <table class="glance-section-table" id="tableNo4" aria-label="Table No 4">
+                <tbody id="tableNo4Body">
+                    <tr class="section-banner">
+                        <td colspan="4">3. CREW WAITING ROOM</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table No. 5 -->
+        <div class="table-section-wrapper">
+            <table class="glance-section-table" id="tableNo5" aria-label="Table No 5">
+                <tbody id="tableNo5Body">
+                    <tr class="section-banner">
+                        <td colspan="4">4. MONTH — NOV 2026</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table No. 6 -->
+        <div class="table-section-wrapper">
+            <table class="glance-section-table" id="tableNo6" aria-label="Table No 6">
+                <tbody id="tableNo6Body">
+                    <tr class="section-banner">
+                        <td colspan="4">5. BA CALIBRATION (BREATH ANALYSER)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table No. 7 -->
+        <div class="table-section-wrapper">
+            <table class="glance-section-table" id="tableNo7" aria-label="Table No 7">
+                <tbody id="tableNo7Body">
+                    <tr class="section-banner">
+                        <td colspan="4">6. QUARTER</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Table No. 8 -->
+        <div class="table-section-wrapper">
+            <table class="glance-section-table" id="tableNo8" aria-label="Table No 8">
+                <tbody id="tableNo8Body">
+                    <tr class="section-banner">
+                        <td colspan="4">7. POOLING</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Last mein 2 switches: BACK & DOWNLOAD PDF -->
+        <footer class="bottom-actions-bar no-print" aria-label="Page Actions">
+            <button type="button" class="action-switch-btn back-switch" id="backToIndexBtn">BACK</button>
+            <button type="button" class="action-switch-btn" id="downloadPdfBtn">DOWNLOAD PDF</button>
+        </footer>
+    </div>
+
+    <script>
+        // Apna Google Apps Script Web App URL yahan paste karein:
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsSeBn3q5DIlLkiEkllHPPQcJHdzL1FR32n4YijuY5AxqX2q0Regqu9YlRCyH4LxuiHw/exec';
+
+        const tableBodies = {
+            facilities: document.getElementById('tableNo2Body'),
+            maintenance: document.getElementById('tableNo3Body'),
+            waitingRoom: document.getElementById('tableNo4Body'),
+            monthNov: document.getElementById('tableNo5Body'),
+            baCalibration: document.getElementById('tableNo6Body'),
+            quarter: document.getElementById('tableNo7Body'),
+            pooling: document.getElementById('tableNo8Body')
+        };
+
+        const rowCounts = {
+            facilities: 20 - 5 + 1,       // 16 rows (A5:D20)
+            maintenance: 27 - 23 + 1,     // 5 rows (A23:D27)
+            waitingRoom: 47 - 30 + 1,     // 18 rows (A30:D47)
+            monthNov: 65 - 50 + 1,        // 16 rows (A50:D65)
+            baCalibration: 74 - 68 + 1,   // 7 rows (A68:D74)
+            quarter: 82 - 77 + 1,         // 6 rows (A77:D82)
+            pooling: 89 - 85 + 1          // 5 rows (A85:D89)
+        };
+
+        const syncStatusEl = document.getElementById('syncStatus');
+        const syncNowBtn = document.getElementById('syncNowBtn');
+        const backToIndexBtn = document.getElementById('backToIndexBtn');
+        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+
+        function buildFourColRows(tbodyEl, rowsData, rowCount) {
+            const bannerRow = tbodyEl.querySelector('.section-banner');
+            tbodyEl.innerHTML = '';
+            if (bannerRow) {
+                tbodyEl.appendChild(bannerRow);
+            }
+
+            for (let i = 0; i < rowCount; i++) {
+                const rowCells = Array.isArray(rowsData[i]) ? rowsData[i] : ['', '', '', ''];
+                const tr = document.createElement('tr');
+                const isSecondRowOfTable = (i === 0);
+
+                if (isSecondRowOfTable) {
+                    tr.classList.add('sub-header-row');
+                }
+
+                for (let col = 0; col < 4; col++) {
+                    const cellEl = document.createElement(isSecondRowOfTable ? 'th' : 'td');
+                    if (isSecondRowOfTable) {
+                        cellEl.scope = 'col';
+                    }
+                    cellEl.textContent = rowCells[col] ?? '';
+                    tr.appendChild(cellEl);
+                }
+
+                tbodyEl.appendChild(tr);
+            }
+        }
+
+        function renderAllTables(data = {}) {
+            buildFourColRows(tableBodies.facilities, data.facilitiesRows || [], rowCounts.facilities);
+            buildFourColRows(tableBodies.maintenance, data.maintenanceRows || [], rowCounts.maintenance);
+            buildFourColRows(tableBodies.waitingRoom, data.waitingRoomRows || [], rowCounts.waitingRoom);
+            buildFourColRows(tableBodies.monthNov, data.monthNovRows || [], rowCounts.monthNov);
+            buildFourColRows(tableBodies.baCalibration, data.baCalibrationRows || [], rowCounts.baCalibration);
+            buildFourColRows(tableBodies.quarter, data.quarterRows || [], rowCounts.quarter);
+            buildFourColRows(tableBodies.pooling, data.poolingRows || [], rowCounts.pooling);
+        }
+
+        async function syncGlanceFromAppsScript() {
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL') {
+                renderAllTables({});
+                syncStatusEl.textContent = 'APPS_SCRIPT_URL set karein taaki Glance (A50:D65, A68:D74, A77:D82 & A85:D89) sync ho sake.';
+                return;
+            }
+
+            try {
+                syncNowBtn.disabled = true;
+                syncStatusEl.textContent = 'Syncing Glance sheet data from Apps Script...';
+
+                const params = new URLSearchParams(window.location.search);
+                const endpoint = new URL(APPS_SCRIPT_URL);
+                if (params.get('date')) endpoint.searchParams.set('date', params.get('date'));
+                if (params.get('shift')) endpoint.searchParams.set('shift', params.get('shift'));
+
+                const response = await fetch(endpoint.toString(), { method: 'GET' });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (!result || !result.ok) {
+                    throw new Error(result && result.error ? result.error : 'Invalid response from Apps Script');
+                }
+
+                renderAllTables({
+                    facilitiesRows: Array.isArray(result.facilitiesRows) ? result.facilitiesRows.slice(0, rowCounts.facilities) : [],
+                    maintenanceRows: Array.isArray(result.maintenanceRows) ? result.maintenanceRows.slice(0, rowCounts.maintenance) : [],
+                    waitingRoomRows: Array.isArray(result.waitingRoomRows) ? result.waitingRoomRows.slice(0, rowCounts.waitingRoom) : [],
+                    monthNovRows: Array.isArray(result.monthNovRows) ? result.monthNovRows.slice(0, rowCounts.monthNov) : [],
+                    baCalibrationRows: Array.isArray(result.baCalibrationRows) ? result.baCalibrationRows.slice(0, rowCounts.baCalibration) : [],
+                    quarterRows: Array.isArray(result.quarterRows) ? result.quarterRows.slice(0, rowCounts.quarter) : [],
+                    poolingRows: Array.isArray(result.poolingRows) ? result.poolingRows.slice(0, rowCounts.pooling) : []
+                });
+
+                const nowTime = new Date().toLocaleTimeString();
+                syncStatusEl.textContent = `Synced Glance ranges at ${nowTime}`;
+            } catch (err) {
+                syncStatusEl.textContent = `Sync error: ${err.message}`;
+            } finally {
+                syncNowBtn.disabled = false;
+            }
+        }
+
+        // 1. BACK switch: index.html par jaane ke liye
+        backToIndexBtn.addEventListener('click', () => {
+            const currentParams = new URLSearchParams(window.location.search);
+            const targetUrl = new URL('index.html', window.location.href);
+            if (currentParams.get('date')) targetUrl.searchParams.set('date', currentParams.get('date'));
+            if (currentParams.get('shift')) targetUrl.searchParams.set('shift', currentParams.get('shift'));
+            window.location.href = targetUrl.toString();
+        });
+
+        // 2. DOWNLOAD PDF switch: Upar se Table 8 tak PDF download/save ke liye
+        downloadPdfBtn.addEventListener('click', () => {
+            const originalTitle = document.title;
+            const dateParam = new URLSearchParams(window.location.search).get('date');
+            document.title = dateParam ? `SDL_LOBBY_AT_A_GLANCE_${dateParam}` : 'SDL_LOBBY_AT_A_GLANCE';
+            window.print();
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 500);
+        });
+
+        syncNowBtn.addEventListener('click', syncGlanceFromAppsScript);
+
+        renderAllTables({});
+        syncGlanceFromAppsScript();
+    </script>
+</body>
+
+</html>

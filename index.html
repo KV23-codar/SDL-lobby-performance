@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDL lobby</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro">
+    <style>
+        @font-face {
+            font-family: 'Aparajita';
+            src: url('Aparajita.ttf') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            min-height: 100%;
+            font-family: 'Crimson Pro', 'Aparajita', serif;
+            background-color: #ecf0f1;
+        }
+
+        .hindi-text, [lang="hi"] { font-family: 'Crimson Pro', 'Aparajita', serif; }
+        .ams-font { font-family: 'Aparajita', 'Crimson Pro', serif; font-weight: bold; }
+        .english-text, [lang="en"] { font-family: 'Cambria', Georgia, serif; }
+
+        .main-container { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; width: 100%; }
+
+        .top-section {
+            height: 20%; min-height: 92px; width: 100%;
+            background-color: rgb(103, 159, 255); color: #ffffff;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 50px; border-bottom: 3px solid #fbc02d; gap: 20px;
+        }
+
+        .indian-logo-box { height: 55%; max-height: 80%; margin-left: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .indian-logo-box img { height: 100%; width: auto; max-width: 90px; object-fit: contain; border-radius: 4px; }
+
+        .vande-logo-box { height: 80%; max-height: 110px; margin-right: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .vande-logo-box img { height: 100%; width: auto; max-width: 160px; object-fit: contain; border-radius: 4px; }
+
+        .center-title { text-align: center; flex-grow: 1; line-height: 1.3; }
+        .center-title .hindi-text, .center-title .ams-font { font-size: clamp(30px, 2.5vw, 40px); font-weight: bold; color: #ffe082; }
+        .center-title .english-text { font-size: clamp(16px, 2.3vw, 30px); font-weight: 700; color: #ffe082; margin-top: 4px; }
+
+        .bottom-section { height: 80%; width: 100%; display: flex; flex-direction: row; flex: 1; min-height: 0; }
+
+        .left-section { width: 60%; background-color: #ecf0f1; color: #8A8AFF; padding: 18px 20px; border-right: 2px solid #bdc3c7; overflow-y: auto; }
+        .sync-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 13px; }
+        .sync-btn { padding: 6px 12px; background-color: #8A8AFF; color: #ffffff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: 'Cambria', Georgia, serif; flex-shrink: 0; }
+        .sync-status { color: #8A8AFF; font-weight: 600; font-family: 'Cambria', Georgia, serif; line-height: 1.35; }
+
+        .left-parts-stack { display: flex; flex-direction: column; gap: 16px; }
+        .part-card { background-color: #ffffff; border: 1px solid #b0bec5; border-radius: 8px; padding: 10px 12px 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+        .part-badge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-family: 'Cambria', Georgia, serif; font-size: 12px; font-weight: 700; color: #1f4e78; }
+        .part-range-tag { background-color: #e3f2fd; border: 1px solid #90caf9; color: #0d47a1; padding: 2px 8px; border-radius: 4px; font-size: 11px; flex-shrink: 0; }
+
+        .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .crew-part-table { width: 100%; border-collapse: collapse; background-color: #ffffff; color: #0000FF; }
+        .crew-part-table th, .crew-part-table td { border: 1px solid #95a5a6; padding: 7px 9px; text-align: center; vertical-align: middle; font-family: 'Cambria', Georgia, serif; color: #0000FF; }
+        .crew-part-table thead th { background-color: #1f4e78; color: #ffffff; font-weight: 700; }
+        .crew-part-table thead th.merged-full-banner { background-color: #153857; color: #ffffff; letter-spacing: 0.6px; }
+        .crew-part-table thead th.sub-col-header { background-color: #2b6496; color: #ffffff; }
+        .crew-part-table tbody td { font-weight: 600; color: #0000FF; }
+        .crew-part-table tbody td:first-child { text-align: left; }
+        .crew-part-table tbody tr.section-banner-row td { background-color: #d6e4f0; font-weight: 700; text-align: center; }
+        .crew-part-table tbody tr:nth-child(even):not(.section-banner-row) { background-color: #f4f7f9; }
+        .crew-part-table tbody tr:hover:not(.section-banner-row) { background-color: #e8f1fc; }
+
+        .right-section { width: 40%; background-color: #dfe6e9; color: #2c3e50; padding: 20px; overflow-y: auto; }
+        .right-input-row { width: 100%; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+        .lobby-input { flex: 1 1 0; min-width: 0; height: 48px; padding: 6px 8px; border-radius: 8px; font-family: 'Cambria', Georgia, serif; font-size: 20px; font-weight: 700; text-align: center; outline: none; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08); }
+        .input-red { background-color: #f56b6b; color: #ffffff; border: 2px solid #8e0000; }
+        .input-green { background-color: #2e7d32; color: #ffffff; border: 2px solid #1b5e20; }
+
+        .right-table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; padding: 2px 4px; }
+        .right-info-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; background-color: transparent; color: #8e0000; }
+        .right-info-table th { background-color: #1f4e78; color: #ffffff; font-weight: bold; border: 1px solid #0f2c47; padding: 8px 10px; text-align: center; vertical-align: middle; box-shadow: 0 3px 6px rgba(15, 23, 42, 0.16); }
+        .right-info-table th:first-child { border-radius: 10px 0 0 10px; }
+        .right-info-table th:last-child { border-radius: 0 10px 10px 0; }
+
+        .right-info-table tbody tr { background-color: #fff8e1; border-radius: 10px; box-shadow: 0 4px 8px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.08); }
+        .right-info-table tbody td { font-weight: 700; color: #8e0000; height: 44px; padding: 9px 12px; text-align: center; vertical-align: middle; background-color: #fff8e1; border-top: 1.5px solid #f59e0b; border-bottom: 1.5px solid #f59e0b; }
+        .right-info-table tbody td:first-child { border-left: 1.5px solid #f59e0b; border-radius: 10px 0 0 10px; background-color: #ffecb3; font-weight: 700; }
+        .right-info-table tbody td:last-child { border-right: 1.5px solid #f59e0b; border-radius: 0 10px 10px 0; }
+
+        .right-info-table tbody tr.permanent-help-row td {
+            background-color: #fff8e1;
+            color: #0000FF;
+            font-weight: 700;
+            border-top: 1.5px solid #f59e0b;
+            border-bottom: 1.5px solid #f59e0b;
+        }
+        .right-info-table tbody tr.permanent-help-row td:first-child {
+            border-left: 1.5px solid #f59e0b;
+            background-color: #ffecb3;
+        }
+        .right-info-table tbody tr.permanent-help-row td:last-child {
+            border-right: 1.5px solid #f59e0b;
+        }
+        .right-info-table tbody tr.permanent-help-row .mobile-call-link {
+            color: #0000FF;
+        }
+
+        /* Left & Right tables - 18px font */
+        .crew-part-table thead th,
+        .crew-part-table thead th.merged-full-banner,
+        .crew-part-table thead th.sub-col-header,
+        .crew-part-table tbody td,
+        .crew-part-table tbody tr.section-banner-row td,
+        .right-info-table th,
+        .right-info-table tbody td,
+        .mobile-call-link {
+            font-size: 18px !important;
+        }
+
+        .mobile-call-link { color: #8e0000; font-weight: 700; text-decoration: underline; cursor: pointer; display: inline-block; padding: 2px 6px; border-radius: 4px; }
+
+        .right-btn-row { width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+        .lobby-action-btn { flex: 1 1 0; height: 42px; padding: 8px 14px; border-radius: 8px; font-family: 'Cambria', Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12); }
+        .btn-shift-change { background-color: #1f4e78; color: #ffffff; border: 2px solid #0f2c47; }
+        .btn-at-a-glance { background-color: #2e7d32; color: #ffffff; border: 2px solid #1b5e20; }
+        .right-status-note { margin-top: 10px; font-size: 14px; font-weight: 600; color: #1e293b; min-height: 20px; line-height: 1.35; }
+
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.active { display: flex; }
+        .shift-modal-card { width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 12px; border: 2px solid #1f4e78; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); padding: 20px 24px; font-family: 'Cambria', Georgia, serif; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; margin-bottom: 16px; }
+        .modal-title { font-size: 20px; font-weight: 700; color: #1f4e78; }
+        .modal-close-btn { background: #d32f2f; color: #ffffff; border: none; border-radius: 6px; width: 32px; height: 32px; font-size: 18px; font-weight: 700; cursor: pointer; }
+
+        .auth-box { background: #f8fafc; border: 1.5px solid #1f4e78; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+        .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .auth-msg { margin-top: 8px; font-size: 13px; font-weight: 700; color: #b91c1c; }
+
+        .shift-top-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        .field-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #1e293b; }
+        .field-group input, .field-group select { width: 100%; height: 40px; padding: 6px 10px; border-radius: 7px; font-family: 'Cambria', Georgia, serif; font-size: 15px; font-weight: 700; outline: none; }
+        .modal-date-input { background-color: #ffebee; border: 2px solid #d32f2f; color: #8e0000; }
+        .modal-shift-input { background-color: #e8f5e9; border: 2px solid #2e7d32; color: #1b5e20; cursor: pointer; }
+
+        .modal-staff-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; color: #0000FF; }
+        .modal-staff-table th, .modal-staff-table td { border: 1px solid #bdc3c7; padding: 7px 8px; text-align: center; font-size: 14px; vertical-align: middle; color: #0000FF; }
+        .modal-staff-table input, .modal-staff-table select { width: 100%; height: 34px; padding: 4px 8px; border: 1px solid #95a5a6; border-radius: 5px; font-family: 'Cambria', Georgia, serif; font-size: 14px; font-weight: 600; background-color: #ffffff; color: #0000FF; }
+        .manual-other-name { margin-top: 6px; background-color: #fff8e1 !important; border: 1.5px solid #f59e0b !important; color: #0000FF !important; text-transform: uppercase; }
+        .modal-staff-table input.staff-name-field { text-transform: uppercase; color: #0000FF; }
+
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .modal-cancel-btn { padding: 9px 16px; background: #636e72; color: #ffffff; border: none; border-radius: 7px; font-family: 'Cambria', Georgia, serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .modal-submit-btn { padding: 9px 20px; background: #2e7d32; color: #ffffff; border: none; border-radius: 7px; font-family: 'Cambria', Georgia, serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            .main-container { height: auto; min-height: 100vh; }
+            .top-section { height: auto; flex-wrap: wrap; padding: 10px 12px; gap: 8px; justify-content: center; }
+            .bottom-section { height: auto; flex-direction: column; }
+            .right-section { width: 100%; order: 1; padding: 12px 10px; }
+            .left-section { width: 100%; order: 2; padding: 12px 10px 24px; border-right: none; }
+            .auth-grid, .shift-top-fields { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <header class="top-section">
+            <div class="indian-logo-box"><img src="Indian logo.jpeg" alt="Indian Railways Logo"></div>
+            <div class="center-title">
+                <div class="hindi-text" lang="hi">संयुक्त क्रू लॉबी [ दक्षिण पूर्व मध्य रेलवे ] शहडोल</div>
+                <div class="english-text" lang="en">Combind Crew Lobby [ South East Central Railway ] Shahdol</div>
+            </div>
+            <div class="vande-logo-box"><img src="Vande_Bharat.jpeg" alt="Vande Bharat Express"></div>
+        </header>
+
+        <main class="bottom-section">
+            <section class="left-section">
+                <div class="sync-controls">
+                    <span class="sync-status" id="syncStatus">Sheet (CADRE → A1:E10, A12:E19, A21:E27, A29:E33): Waiting...</span>
+                    <button type="button" class="sync-btn" id="manualSyncBtn">Sync Now</button>
+                </div>
+
+                <div class="left-parts-stack">
+                    <div class="part-card" id="partCard1">
+                        <div class="part-badge-row"><span id="partTitle1">CADRE POSITION</span><span class="part-range-tag">A1 : E10</span></div>
+                        <div class="table-wrapper">
+                            <table class="crew-part-table" id="crewPart1Table">
+                                <thead>
+                                    <tr><th colspan="5" class="merged-full-banner" id="part1MergedHeader">CADRE POSITION</th></tr>
+                                    <tr><th class="sub-col-header"></th><th class="sub-col-header">SANCTION</th><th class="sub-col-header">ACTUAL</th><th class="sub-col-header">VACANT</th><th class="sub-col-header">EXCESS</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="part-card" id="partCard2">
+                        <div class="part-badge-row"><span id="partTitle2">NOVEMBER - 2026</span><span class="part-range-tag">A12 : E19</span></div>
+                        <div class="table-wrapper">
+                            <table class="crew-part-table" id="crewPart2Table">
+                                <thead><tr><th></th><th colspan="2">LP</th><th colspan="2">ALP</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="part-card" id="partCard3">
+                        <div class="part-badge-row"><span id="partTitle3">Kiosk / Device</span><span class="part-range-tag">A21 : E27</span></div>
+                        <div class="table-wrapper">
+                            <table class="crew-part-table" id="crewPart3Table">
+                                <thead><tr><th></th><th></th><th></th><th></th><th></th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="part-card" id="partCard4">
+                        <div class="part-badge-row"><span id="partTitle4">INSPECTION DATE</span><span class="part-range-tag">A29 : E33</span></div>
+                        <div class="table-wrapper">
+                            <table class="crew-part-table" id="crewPart4Table">
+                                <thead><tr><th></th><th colspan="2">DONE DATE</th><th colspan="2">DUE DATE</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="right-section">
+                <div class="right-input-row">
+                    <input type="text" id="inputBox1" class="lobby-input input-red" value="DATE" readonly tabindex="-1">
+                    <input type="text" id="inputBox2" class="lobby-input input-red" placeholder="" readonly>
+                    <input type="text" id="inputBox3" class="lobby-input input-green" value="SHIFT" readonly tabindex="-1">
+                    <input type="text" id="inputBox4" class="lobby-input input-green" placeholder="" readonly>
+                </div>
+
+                <div class="right-table-wrapper">
+                    <table class="right-info-table" id="rightTable">
+                        <thead><tr><th>ON DUTY STAFF</th><th>NAME</th><th>MOBILE NO.</th></tr></thead>
+                        <tbody>
+                            <tr><td>CC / SHIFT</td><td></td><td></td></tr>
+                            <tr><td>CC / YARD POOL</td><td></td><td></td></tr>
+                            <tr><td>CC / L.HRS</td><td></td><td></td></tr>
+                            <tr><td>TLC / MAIN</td><td></td><td></td></tr>
+                            <tr><td>TLC / L.HRS</td><td></td><td></td></tr>
+                            <tr><td>TLC / COCHING</td><td></td><td></td></tr>
+                            <tr><td>LOCO MAINTANCE</td><td></td><td></td></tr>
+                            <tr><td>NKJ MONITORING</td><td></td><td></td></tr>
+                            <tr><td>CLI / STALLING</td><td></td><td></td></tr>
+                            <tr><td>CLI / SPARMV</td><td></td><td></td></tr>
+                            <tr><td>I/C CC - SHIFT</td><td></td><td></td></tr>
+                            <tr><td>I/C CC - LONG HRS</td><td></td><td></td></tr>
+                            <tr class="permanent-help-row" data-permanent="true">
+                                <td>HELPLINE 24 * 7</td>
+                                <td>ELECTRIC LOCO SHED - BIA</td>
+                                <td><a href="tel:9752094065" class="mobile-call-link">9752094065</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="right-btn-row">
+                    <button type="button" id="shiftChangeBtn" class="lobby-action-btn btn-shift-change">SHIFT CHANGE</button>
+                    <button type="button" id="atAGlanceBtn" class="lobby-action-btn btn-at-a-glance">AT A GLANCE</button>
+                </div>
+
+                <div id="rightStatusNote" class="right-status-note"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="shiftAuthModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="shift-modal-card" style="max-width: 460px;">
+            <div class="modal-header">
+                <h2 id="authModalTitle" class="modal-title">SHIFT CHANGE AUTHORIZATION</h2>
+                <button type="button" id="closeAuthModalBtn" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <form id="shiftAuthForm" autocomplete="off">
+                <div class="auth-box">
+                    <div class="field-group" style="margin-bottom: 10px;">
+                        <label for="authRoleSelect">Authorized Role</label>
+                        <select id="authRoleSelect" class="modal-shift-input" required>
+                            <option value="">-- Select Authorized Role --</option>
+                            <option value="OWNER">OWNER (Lobby Admin)</option>
+                            <option value="I/C CC - SHIFT">I/C CC - SHIFT</option>
+                            <option value="I/C CC - LONG HRS">I/C CC - LONG HRS</option>
+                        </select>
+                    </div>
+                    <div class="auth-grid">
+                        <div class="field-group">
+                            <label for="authNameInput">Name (for I/C CC verify)</label>
+                            <input type="text" id="authNameInput" class="staff-name-field" style="height:40px;border:1.5px solid #95a5a6;border-radius:7px;padding:6px 10px;text-transform:uppercase;" placeholder="e.g. PRABHAS KUMAR">
+                        </div>
+                        <div class="field-group">
+                            <label for="authPinInput">Passcode / PIN</label>
+                            <input type="password" id="authPinInput" style="height:40px;border:1.5px solid #95a5a6;border-radius:7px;padding:6px 10px;" required placeholder="Enter PIN">
+                        </div>
+                    </div>
+                    <div id="authErrorMsg" class="auth-msg"></div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelAuthModalBtn" class="modal-cancel-btn">Cancel</button>
+                    <button type="submit" class="modal-submit-btn">Verify &amp; Open Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="shiftChangeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shiftModalTitle">
+        <div class="shift-modal-card">
+            <div class="modal-header">
+                <h2 id="shiftModalTitle" class="modal-title">SHIFT CHANGE ENTRY — Lobby Performance (data)</h2>
+                <button type="button" id="closeShiftModalBtn" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="shiftChangeForm" autocomplete="off">
+                <div class="shift-top-fields">
+                    <div class="field-group">
+                        <label for="modalDateInput">1. DATE</label>
+                        <input type="date" id="modalDateInput" name="date" class="modal-date-input" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="modalShiftInput">2. SHIFT</label>
+                        <select id="modalShiftInput" name="shift" class="modal-shift-input" required>
+                            <option value="">-- Select Shift --</option>
+                            <option value="P1 - [ 22:00 - 06:00 ]">P1 - [ 22:00 - 06:00 ]</option>
+                            <option value="P2 - [ 06:00 - 14:00 ]">P2 - [ 06:00 - 14:00 ]</option>
+                            <option value="P3 - [ 14:00 - 22:00 ]">P3 - [ 14:00 - 22:00 ]</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table class="modal-staff-table" id="modalStaffTable">
+                    <thead><tr><th style="width: 30%;">ON DUTY STAFF</th><th style="width: 42%;">NAME</th><th style="width: 28%;">MOBILE NO.</th></tr></thead>
+                    <tbody>
+                        <tr><td>CC / SHIFT</td><td><select class="cadre-name-select" data-source="cc" data-col-label="CADRE G"><option value="">-- Select Name (CADRE G) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (H) or Mobile"></td></tr>
+                        <tr><td>CC / YARD POOL</td><td><select class="cadre-name-select" data-source="cc" data-col-label="CADRE G"><option value="">-- Select Name (CADRE G) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (H) or Mobile"></td></tr>
+                        <tr><td>CC / L.HRS</td><td><select class="cadre-name-select" data-source="cc" data-col-label="CADRE G"><option value="">-- Select Name (CADRE G) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (H) or Mobile"></td></tr>
+                        <tr><td>TLC / MAIN</td><td><select class="cadre-name-select" data-source="tlc" data-col-label="CADRE I"><option value="">-- Select Name (CADRE I) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (J) or Mobile"></td></tr>
+                        <tr><td>TLC / L.HRS</td><td><select class="cadre-name-select" data-source="tlc" data-col-label="CADRE I"><option value="">-- Select Name (CADRE I) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (J) or Mobile"></td></tr>
+                        <tr><td>TLC / COCHING</td><td><select class="cadre-name-select" data-source="tlc" data-col-label="CADRE I"><option value="">-- Select Name (CADRE I) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (J) or Mobile"></td></tr>
+                        <tr><td>LOCO MAINTANCE</td><td><select class="cadre-name-select" data-source="locoMaint" data-col-label="CADRE K"><option value="">-- Select Name (CADRE K) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (L) or Mobile"></td></tr>
+                        <tr><td>NKJ MONITORING</td><td><input type="text" class="staff-name-field" placeholder="Enter Name"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Enter Mobile No."></td></tr>
+                        <tr><td>CLI / STALLING</td><td><select class="cadre-name-select" data-source="cli" data-col-label="CADRE M"><option value="">-- Select Name (CADRE M) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (N) or Mobile"></td></tr>
+                        <tr><td>CLI / SPARMV</td><td><select class="cadre-name-select" data-source="cli" data-col-label="CADRE M"><option value="">-- Select Name (CADRE M) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (N) or Mobile"></td></tr>
+                        <tr><td>I/C CC - SHIFT</td><td><select class="cadre-name-select" data-source="cc" data-col-label="CADRE G"><option value="">-- Select Name (CADRE G) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (H) or Mobile"></td></tr>
+                        <tr><td>I/C CC - LONG HRS</td><td><select class="cadre-name-select" data-source="cc" data-col-label="CADRE G"><option value="">-- Select Name (CADRE G) --</option><option value="__OTHER__">+ OTHER / MANUAL ENTRY</option></select><input type="text" class="manual-other-name" placeholder="Type Other Name..." style="display:none;"></td><td><input type="tel" class="staff-mobile-field" maxlength="15" placeholder="Auto (H) or Mobile"></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelShiftModalBtn" class="modal-cancel-btn">Cancel</button>
+                    <button type="submit" id="submitShiftModalBtn" class="modal-submit-btn">Submit to data Sheet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_F377Hl-pEUEKEt1V7HJeVrAo3F0BUCT1oBzXtqI-Ke-1IYHMN921VMMkeHPjl6gnmw/exec";
+        const OVERVIEW_PAGE_URL = "overview.html";
+        const SYNC_INTERVAL_MS = 60 * 60 * 1000;
+        const ALLOWED_AUTH_ROLES = ["OWNER", "I/C CC - SHIFT", "I/C CC - LONG HRS"];
+
+        const PART_CONFIGS = [
+            { key: "part1", tableId: "crewPart1Table", titleId: "partTitle1", defaultTitle: "CADRE POSITION", startRow1Based: 1, endRow1Based: 10, mergePairs: false, mergeFirstRowFull: true },
+            { key: "part2", tableId: "crewPart2Table", titleId: "partTitle2", defaultTitle: "NOVEMBER - 2026", startRow1Based: 12, endRow1Based: 19, mergePairs: true, mergeFirstRowFull: false },
+            { key: "part3", tableId: "crewPart3Table", titleId: "partTitle3", defaultTitle: "Kiosk / Device", startRow1Based: 21, endRow1Based: 27, mergePairs: false, mergeFirstRowFull: false },
+            { key: "part4", tableId: "crewPart4Table", titleId: "partTitle4", defaultTitle: "INSPECTION DATE", startRow1Based: 29, endRow1Based: 33, mergePairs: true, mergeFirstRowFull: false }
+        ];
+
+        const syncStatusEl = document.getElementById("syncStatus");
+        const manualSyncBtn = document.getElementById("manualSyncBtn");
+        const inputBox2 = document.getElementById("inputBox2");
+        const inputBox4 = document.getElementById("inputBox4");
+        const rightTableRows = document.querySelectorAll("#rightTable tbody tr:not([data-permanent='true'])");
+
+        const shiftChangeBtn = document.getElementById("shiftChangeBtn");
+        const atAGlanceBtn = document.getElementById("atAGlanceBtn");
+        const rightStatusNote = document.getElementById("rightStatusNote");
+
+        const shiftAuthModal = document.getElementById("shiftAuthModal");
+        const shiftAuthForm = document.getElementById("shiftAuthForm");
+        const authRoleSelect = document.getElementById("authRoleSelect");
+        const authNameInput = document.getElementById("authNameInput");
+        const authPinInput = document.getElementById("authPinInput");
+        const authErrorMsg = document.getElementById("authErrorMsg");
+        const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
+        const cancelAuthModalBtn = document.getElementById("cancelAuthModalBtn");
+
+        const shiftChangeModal = document.getElementById("shiftChangeModal");
+        const closeShiftModalBtn = document.getElementById("closeShiftModalBtn");
+        const cancelShiftModalBtn = document.getElementById("cancelShiftModalBtn");
+        const shiftChangeForm = document.getElementById("shiftChangeForm");
+        const modalDateInput = document.getElementById("modalDateInput");
+        const modalShiftInput = document.getElementById("modalShiftInput");
+        const submitShiftModalBtn = document.getElementById("submitShiftModalBtn");
+
+        let currentAuthSession = null;
+
+        const directoriesBySource = {
+            cc: { list: [], map: new Map() },
+            tlc: { list: [], map: new Map() },
+            locoMaint: { list: [], map: new Map() },
+            cli: { list: [], map: new Map() }
+        };
+
+        function getTodayISO() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        }
+
+        function formatDateToDDMMYYYY(rawDate) {
+            const str = String(rawDate || "").trim();
+            if (!str) return "";
+            const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+            if (isoMatch) {
+                const [, yyyy, mm, dd] = isoMatch;
+                return `${dd.padStart(2, "0")}-${mm.padStart(2, "0")}-${yyyy}`;
+            }
+            const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+            if (dmyMatch) {
+                const [, dd, mm, yyyy] = dmyMatch;
+                return `${dd.padStart(2, "0")}-${mm.padStart(2, "0")}-${yyyy}`;
+            }
+            return str;
+        }
+
+        function setMobileCellLink(cell, rawMobile) {
+            if (!cell) return;
+            const displayMobile = String(rawMobile || "").trim();
+            const digitsOnly = displayMobile.replace(/[^+\d]/g, "");
+            cell.innerHTML = "";
+            if (digitsOnly) {
+                const link = document.createElement("a");
+                link.href = `tel:${digitsOnly}`;
+                link.className = "mobile-call-link";
+                link.textContent = displayMobile;
+                cell.appendChild(link);
+            }
+        }
+
+        function getOnDutyRoleName(roleTarget) {
+            const target = String(roleTarget || "").trim().toUpperCase();
+            for (const tr of rightTableRows) {
+                const label = (tr.cells[0]?.textContent || "").trim().toUpperCase();
+                if (label === target) return (tr.cells[1]?.textContent || "").trim().toUpperCase();
+            }
+            return "";
+        }
+
+        function applyLatestShiftRecordToRightSide(record) {
+            if (!record || typeof record !== "object") return false;
+            const formattedDate = formatDateToDDMMYYYY(record.date);
+            if (record.date !== undefined) inputBox2.value = formattedDate;
+            if (record.shift !== undefined) inputBox4.value = String(record.shift || "").trim();
+
+            const staffArr = Array.isArray(record.staff) ? record.staff : [];
+            const byRole = new Map();
+            staffArr.forEach((item, idx) => {
+                const roleKey = String(item.role || "").trim().toUpperCase();
+                const entry = { name: String(item.name || "").trim().toUpperCase(), mobile: String(item.mobile || "").trim() };
+                if (roleKey) byRole.set(roleKey, entry);
+                byRole.set(`__IDX_${idx}`, entry);
+            });
+
+            rightTableRows.forEach((tr, idx) => {
+                const roleLabel = tr.cells[0] ? tr.cells[0].textContent.trim().toUpperCase() : "";
+                const matched = byRole.get(roleLabel) || (roleLabel === "CLI / SPARMV" ? byRole.get("CLI / SPART") : null) || byRole.get(`__IDX_${idx}`) || { name: "", mobile: "" };
+                if (tr.cells[1]) tr.cells[1].textContent = matched.name;
+                if (tr.cells[2]) setMobileCellLink(tr.cells[2], matched.mobile);
+            });
+
+            rightStatusNote.textContent = `Loaded latest shift from "${record.spreadsheet || "Lobby Performance"}" → "${record.sheetName || "data"}" (Row ${record.rowNumber || "Last"} | Date: ${formattedDate || "-"} | Shift: ${record.shift || "-"})`;
+            return true;
+        }
+
+        function buildSourceBucket(rawItems) {
+            const list = [], map = new Map();
+            if (Array.isArray(rawItems)) {
+                rawItems.forEach((entry) => {
+                    const name = String(entry.name || "").trim().toUpperCase();
+                    const mobile = String(entry.mobile || "").trim();
+                    if (name && !map.has(name)) { map.set(name, mobile); list.push({ name, mobile }); }
+                });
+            }
+            return { list, map };
+        }
+
+        function populateAllCadreDropdowns(directoriesPayload, preserveCurrentSelection = true) {
+            directoriesBySource.cc = buildSourceBucket(directoriesPayload?.cc || []);
+            directoriesBySource.tlc = buildSourceBucket(directoriesPayload?.tlc || []);
+            directoriesBySource.locoMaint = buildSourceBucket(directoriesPayload?.locoMaint || []);
+            directoriesBySource.cli = buildSourceBucket(directoriesPayload?.cli || []);
+
+            document.querySelectorAll("#modalStaffTable select.cadre-name-select").forEach((selectEl) => {
+                const sourceKey = selectEl.dataset.source || "cc";
+                const colLabel = selectEl.dataset.colLabel || "CADRE";
+                const bucket = directoriesBySource[sourceKey] || { list: [], map: new Map() };
+                const previousVal = preserveCurrentSelection ? selectEl.value : "";
+
+                selectEl.innerHTML = "";
+                const placeholderOpt = document.createElement("option");
+                placeholderOpt.value = "";
+                placeholderOpt.textContent = bucket.list.length > 0 ? `-- Select Name (${colLabel}) --` : `-- No Names in ${colLabel} --`;
+                selectEl.appendChild(placeholderOpt);
+
+                bucket.list.forEach((person) => {
+                    const opt = document.createElement("option");
+                    opt.value = person.name; opt.textContent = person.name;
+                    selectEl.appendChild(opt);
+                });
+
+                const otherOpt = document.createElement("option");
+                otherOpt.value = "__OTHER__"; otherOpt.textContent = "+ OTHER / MANUAL ENTRY";
+                selectEl.appendChild(otherOpt);
+
+                if (previousVal === "__OTHER__" || (previousVal && bucket.map.has(previousVal))) selectEl.value = previousVal;
+            });
+        }
+
+        document.querySelectorAll("#modalStaffTable select.cadre-name-select").forEach((selectEl) => {
+            selectEl.addEventListener("change", (e) => {
+                const selectedVal = e.target.value;
+                const bucket = directoriesBySource[e.target.dataset.source || "cc"] || { list: [], map: new Map() };
+                const row = e.target.closest("tr");
+                const mobileInput = row?.querySelector(".staff-mobile-field");
+                const manualNameInput = row?.querySelector("input.manual-other-name");
+                if (selectedVal === "__OTHER__") {
+                    if (manualNameInput) { manualNameInput.style.display = "block"; manualNameInput.value = ""; manualNameInput.focus(); }
+                    if (mobileInput) mobileInput.value = "";
+                } else {
+                    if (manualNameInput) { manualNameInput.style.display = "none"; manualNameInput.value = ""; }
+                    if (mobileInput) mobileInput.value = selectedVal ? (bucket.map.get(selectedVal.toUpperCase()) || "") : "";
+                }
+            });
+        });
+
+        function combineMergedPair(valA, valB) {
+            const a = String(valA || "").trim(), b = String(valB || "").trim();
+            return a && b && a !== b ? `${a} / ${b}` : (a || b);
+        }
+
+        function renderStandardBodyRows(tbodyEl, rowsList) {
+            tbodyEl.innerHTML = "";
+            rowsList.forEach((sheetRow) => {
+                const cells = [0, 1, 2, 3, 4].map((idx) => (sheetRow?.[idx] ?? "").toString().trim());
+                if (cells.every((v) => v === "")) return;
+                const tr = document.createElement("tr");
+                if (cells[0] !== "" && cells.slice(1).every((v) => v === "")) {
+                    tr.classList.add("section-banner-row");
+                    const td = document.createElement("td"); td.colSpan = 5; td.textContent = cells[0]; tr.appendChild(td);
+                } else {
+                    cells.forEach((val) => { const td = document.createElement("td"); td.textContent = val; tr.appendChild(td); });
+                }
+                tbodyEl.appendChild(tr);
+            });
+        }
+
+        function renderSinglePartTable(config, rowsArr) {
+            const tableEl = document.getElementById(config.tableId);
+            const titleEl = document.getElementById(config.titleId);
+            if (!tableEl) return;
+            const theadEl = tableEl.querySelector("thead"), tbodyEl = tableEl.querySelector("tbody");
+            const safeRows = Array.isArray(rowsArr) ? rowsArr : [];
+            if (safeRows.length === 0) { tbodyEl.innerHTML = ""; return; }
+
+            const firstRowCells = [0, 1, 2, 3, 4].map((idx) => (safeRows[0]?.[idx] ?? "").toString().trim());
+            if (titleEl) titleEl.textContent = firstRowCells[0] || firstRowCells.find((v) => v) || config.defaultTitle;
+
+            if (config.mergeFirstRowFull) {
+                const bannerText = firstRowCells[0] || config.defaultTitle;
+                const subHeaderCells = safeRows.length > 1 ? [0, 1, 2, 3, 4].map((idx) => (safeRows[1]?.[idx] ?? "").toString().trim()) : ["", "SANCTION", "ACTUAL", "VACANT", "EXCESS"];
+                theadEl.innerHTML = `<tr><th colspan="5" class="merged-full-banner">${bannerText}</th></tr><tr>${subHeaderCells.map((h) => `<th class="sub-col-header">${h}</th>`).join("")}</tr>`;
+                renderStandardBodyRows(tbodyEl, safeRows.slice(safeRows.length > 1 ? 2 : 1));
+                return;
+            }
+
+            if (config.mergePairs) {
+                theadEl.innerHTML = `<tr><th>${firstRowCells[0]}</th><th colspan="2">${combineMergedPair(firstRowCells[1], firstRowCells[2])}</th><th colspan="2">${combineMergedPair(firstRowCells[3], firstRowCells[4])}</th></tr>`;
+                tbodyEl.innerHTML = "";
+                safeRows.slice(1).forEach((sheetRow) => {
+                    const cells = [0, 1, 2, 3, 4].map((idx) => (sheetRow?.[idx] ?? "").toString().trim());
+                    if (cells.every((v) => v === "")) return;
+                    const tr = document.createElement("tr");
+                    if (cells[0] !== "" && cells.slice(1).every((v) => v === "")) {
+                        tr.classList.add("section-banner-row");
+                        const td = document.createElement("td"); td.colSpan = 5; td.textContent = cells[0]; tr.appendChild(td);
+                    } else {
+                        const td0 = document.createElement("td"); td0.textContent = cells[0];
+                        const td1 = document.createElement("td"); td1.colSpan = 2; td1.textContent = combineMergedPair(cells[1], cells[2]);
+                        const td2 = document.createElement("td"); td2.colSpan = 2; td2.textContent = combineMergedPair(cells[3], cells[4]);
+                        tr.append(td0, td1, td2);
+                    }
+                    tbodyEl.appendChild(tr);
+                });
+                return;
+            }
+
+            theadEl.innerHTML = `<tr>${firstRowCells.map((h) => `<th>${h}</th>`).join("")}</tr>`;
+            renderStandardBodyRows(tbodyEl, safeRows.slice(1));
+        }
+
+        function applyPartsToLeftSide(resultPayload) {
+            const fullGrid = Array.isArray(resultPayload?.grid) ? resultPayload.grid : [];
+            const partsObj = resultPayload?.parts || {};
+            PART_CONFIGS.forEach((cfg) => {
+                const rowsForPart = partsObj[cfg.key]?.rows || fullGrid.slice(Math.max(0, cfg.startRow1Based - 1), Math.min(fullGrid.length, cfg.endRow1Based));
+                renderSinglePartTable(cfg, rowsForPart);
+            });
+        }
+
+        async function syncFromGoogleSheet() {
+            try {
+                syncStatusEl.textContent = "Syncing CADRE & Lobby Performance (data)...";
+                const response = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`, { method: "GET", cache: "no-store" });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const result = await response.json();
+                if (!result.ok) throw new Error(result.error || "Unknown error");
+                applyPartsToLeftSide(result);
+                populateAllCadreDropdowns(result.directories || {}, true);
+                applyLatestShiftRecordToRightSide(result.latestShiftRecord);
+                const nowTime = new Date().toLocaleTimeString("en-IN");
+                syncStatusEl.textContent = `Synced 4 Parts + Last Shift Row (G:${directoriesBySource.cc.list.length}, I:${directoriesBySource.tlc.list.length}, K:${directoriesBySource.locoMaint.list.length}, M:${directoriesBySource.cli.list.length}) at ${nowTime}`;
+            } catch (error) {
+                syncStatusEl.textContent = `Sync Error: ${error.message}`;
+            }
+        }
+
+        function openAuthModal() {
+            authErrorMsg.textContent = "";
+            authPinInput.value = "";
+            if (authRoleSelect.value.startsWith("I/C CC") && !authNameInput.value) authNameInput.value = getOnDutyRoleName(authRoleSelect.value);
+            shiftAuthModal.classList.add("active");
+            authRoleSelect.focus();
+        }
+        function closeAuthModal() { shiftAuthModal.classList.remove("active"); }
+
+        authRoleSelect.addEventListener("change", () => {
+            authNameInput.value = authRoleSelect.value.startsWith("I/C CC") ? getOnDutyRoleName(authRoleSelect.value) : "";
+        });
+
+        closeAuthModalBtn.addEventListener("click", closeAuthModal);
+        cancelAuthModalBtn.addEventListener("click", closeAuthModal);
+
+        shiftAuthForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const role = authRoleSelect.value.trim();
+            const enteredName = authNameInput.value.trim().toUpperCase();
+            const pin = authPinInput.value.trim();
+            if (!ALLOWED_AUTH_ROLES.includes(role)) { authErrorMsg.textContent = "केवल OWNER, I/C CC - SHIFT या I/C CC - LONG HRS को अनुमति है।"; return; }
+            if (role !== "OWNER") {
+                const activeDutyName = getOnDutyRoleName(role);
+                if (!activeDutyName || enteredName !== activeDutyName) { authErrorMsg.textContent = `वर्तमान ड्यूटी (${role}) के नाम से मिलान नहीं हुआ।`; return; }
+            }
+            currentAuthSession = { role, name: enteredName, pin, ts: Date.now() };
+            sessionStorage.setItem("sdl_shift_auth", JSON.stringify(currentAuthSession));
+            closeAuthModal();
+            openShiftModal();
+        });
+
+        function resetShiftFormCompletely() {
+            shiftChangeForm.reset();
+            modalDateInput.value = getTodayISO();
+            modalShiftInput.value = "";
+            document.querySelectorAll("#modalStaffTable tbody tr").forEach((mRow) => {
+                const manualNameInput = mRow.querySelector("input.manual-other-name");
+                if (manualNameInput) { manualNameInput.value = ""; manualNameInput.style.display = "none"; }
+            });
+        }
+
+        function openShiftModal() {
+            if (!currentAuthSession || !ALLOWED_AUTH_ROLES.includes(currentAuthSession.role)) { openAuthModal(); return; }
+            resetShiftFormCompletely();
+            const totalLoaded = directoriesBySource.cc.list.length + directoriesBySource.tlc.list.length + directoriesBySource.locoMaint.list.length + directoriesBySource.cli.list.length;
+            if (totalLoaded === 0) syncFromGoogleSheet();
+            shiftChangeModal.classList.add("active");
+            modalDateInput.focus();
+        }
+        function closeShiftModal() { shiftChangeModal.classList.remove("active"); }
+
+        shiftChangeBtn.addEventListener("click", () => {
+            const saved = JSON.parse(sessionStorage.getItem("sdl_shift_auth") || "null");
+            if (saved && ALLOWED_AUTH_ROLES.includes(saved.role) && Date.now() - saved.ts < 10 * 60 * 1000) {
+                currentAuthSession = saved;
+                openShiftModal();
+            } else {
+                openAuthModal();
+            }
+        });
+
+        atAGlanceBtn.addEventListener("click", () => {
+            const targetUrl = new URL(OVERVIEW_PAGE_URL, window.location.href);
+            if (inputBox2.value.trim()) targetUrl.searchParams.set("date", inputBox2.value.trim());
+            if (inputBox4.value.trim()) targetUrl.searchParams.set("shift", inputBox4.value.trim());
+            const openedWin = window.open(targetUrl.toString(), "_blank", "noopener,noreferrer");
+            if (!openedWin) rightStatusNote.textContent = "Popup blocked by browser.";
+        });
+
+        closeShiftModalBtn.addEventListener("click", closeShiftModal);
+        cancelShiftModalBtn.addEventListener("click", closeShiftModal);
+
+        shiftChangeForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentAuthSession || !ALLOWED_AUTH_ROLES.includes(currentAuthSession.role)) { closeShiftModal(); openAuthModal(); return; }
+
+            const dateVal = modalDateInput.value.trim();
+            const shiftVal = modalShiftInput.value.trim();
+            const staffEntries = [];
+
+            document.querySelectorAll("#modalStaffTable tbody tr").forEach((mRow, idx) => {
+                const roleName = mRow.cells[0].textContent.trim();
+                const selectEl = mRow.querySelector("select.cadre-name-select");
+                const manualNameInput = mRow.querySelector("input.manual-other-name");
+                const textNameInput = mRow.querySelector("input.staff-name-field");
+                const mobileInput = mRow.querySelector(".staff-mobile-field");
+
+                let nameVal = "", fallbackMobile = "";
+                if (selectEl) {
+                    const bucket = directoriesBySource[selectEl.dataset.source || "cc"] || { list: [], map: new Map() };
+                    if (selectEl.value === "__OTHER__") nameVal = (manualNameInput?.value || "").trim().toUpperCase();
+                    else { nameVal = selectEl.value.trim().toUpperCase(); fallbackMobile = bucket.map.get(nameVal) || ""; }
+                } else if (textNameInput) {
+                    nameVal = textNameInput.value.trim().toUpperCase();
+                }
+
+                const mobileVal = (mobileInput?.value || "").trim() || fallbackMobile;
+                staffEntries.push({ role: roleName, name: nameVal, mobile: mobileVal });
+                if (rightTableRows[idx]) { rightTableRows[idx].cells[1].textContent = nameVal; setMobileCellLink(rightTableRows[idx].cells[2], mobileVal); }
+            });
+
+            inputBox2.value = formatDateToDDMMYYYY(dateVal);
+            inputBox4.value = shiftVal;
+
+            const payload = {
+                action: "shiftChange",
+                spreadsheetName: "Lobby Performance",
+                sheetName: "data",
+                date: dateVal,
+                shift: shiftVal,
+                staff: staffEntries,
+                auth: { role: currentAuthSession.role, name: currentAuthSession.name, pin: currentAuthSession.pin }
+            };
+
+            submitShiftModalBtn.disabled = true;
+            submitShiftModalBtn.textContent = "Saving...";
+
+            try {
+                await fetch(APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+                rightStatusNote.textContent = `Sent shift entry by ${currentAuthSession.role} at ${new Date().toLocaleTimeString("en-IN")}`;
+                closeShiftModal();
+            } catch (err) {
+                rightStatusNote.textContent = `Error sending data: ${err.message}`;
+            } finally {
+                submitShiftModalBtn.disabled = false;
+                submitShiftModalBtn.textContent = "Submit to data Sheet";
+            }
+        });
+
+        manualSyncBtn.addEventListener("click", syncFromGoogleSheet);
+        syncFromGoogleSheet();
+        setInterval(syncFromGoogleSheet, SYNC_INTERVAL_MS);
+    </script>
+</body>
+</html>
