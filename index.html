@@ -69,48 +69,125 @@
         .crew-part-table tbody tr:nth-child(even):not(.section-banner-row) { background-color: #f4f7f9; }
         .crew-part-table tbody tr:hover:not(.section-banner-row) { background-color: #e8f1fc; }
 
-        .right-section { width: 40%; background-color: #dfe6e9; color: #2c3e50; padding: 20px; overflow-y: auto; }
-        .right-input-row { width: 100%; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
-        .input-pair-row { display: flex; flex-direction: row; flex: 1 1 0; min-width: 0; gap: 8px; }
+        .right-section { width: 40%; background-color: #dfe6e9; color: #2c3e50; padding: 20px; overflow-y: auto; overflow-x: hidden; }
+
+        /* DATE and SHIFT stacked vertically on desktop & mobile */
+        .right-input-row {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .input-pair-row {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+            gap: 8px;
+        }
+        .input-pair-row .lobby-input:first-child {
+            flex: 0 0 118px;
+            max-width: 118px;
+        }
+        .input-pair-row .lobby-input:last-child {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
         .lobby-input {
-            flex: 1 1 0; min-width: 0; height: 48px; padding: 6px 8px; border-radius: 8px;
-            font-family: 'Cambria', Georgia, serif; font-size: clamp(14px, 1.35vw, 20px); font-weight: 700;
-            text-align: center; outline: none; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            height: 46px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-family: 'Cambria', Georgia, serif;
+            font-size: clamp(14px, 1.25vw, 18px);
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .input-red { background-color: #f56b6b; color: #ffffff; border: 2px solid #8e0000; }
         .input-green { background-color: #2e7d32; color: #ffffff; border: 2px solid #1b5e20; }
 
-        .right-table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; padding: 2px 4px; }
-        .right-info-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; background-color: transparent; color: #8e0000; }
-        .right-info-table th { background-color: #1f4e78; color: #ffffff; font-weight: bold; border: 1px solid #0f2c47; padding: 8px 10px; text-align: center; vertical-align: middle; box-shadow: 0 3px 6px rgba(15, 23, 42, 0.16); }
-        .right-info-table th:first-child { border-radius: 10px 0 0 10px; }
+        /* Upgraded ON DUTY STAFF Card Table (Desktop) */
+        .right-table-wrapper { width: 100%; overflow-x: hidden; margin-top: 12px; padding: 2px 4px; }
+        .right-info-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 9px;
+            background-color: transparent;
+            color: #8e0000;
+            table-layout: fixed;
+        }
+        .right-info-table th {
+            background: linear-gradient(135deg, #1f4e78 0%, #153857 100%);
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            border: none;
+            padding: 10px 12px;
+            text-align: center;
+            vertical-align: middle;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+        }
+        .right-info-table th:first-child { border-radius: 10px 0 0 10px; text-align: left; padding-left: 14px; }
         .right-info-table th:last-child { border-radius: 0 10px 10px 0; }
 
-        .right-info-table tbody tr { background-color: #fff8e1; border-radius: 10px; box-shadow: 0 4px 8px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.08); }
-        .right-info-table tbody td { font-weight: 700; color: #8e0000; height: 44px; padding: 9px 12px; text-align: center; vertical-align: middle; background-color: #fff8e1; border-top: 1.5px solid #f59e0b; border-bottom: 1.5px solid #f59e0b; }
-        .right-info-table tbody td:first-child { border-left: 1.5px solid #f59e0b; border-radius: 10px 0 0 10px; background-color: #ffecb3; font-weight: 700; }
-        .right-info-table tbody td:last-child { border-right: 1.5px solid #f59e0b; border-radius: 0 10px 10px 0; }
-
-        .right-info-table tbody tr.permanent-help-row td {
-            background-color: #fff8e1;
-            color: #0000FF;
+        .right-info-table tbody tr {
+            background: linear-gradient(90deg, #fff3c4 0%, #fffdf5 38%, #ffffff 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .right-info-table tbody tr:hover:not(.permanent-help-row) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 16px rgba(31, 78, 120, 0.16);
+        }
+        .right-info-table tbody td {
             font-weight: 700;
-            border-top: 1.5px solid #f59e0b;
-            border-bottom: 1.5px solid #f59e0b;
+            color: #7f1d1d;
+            min-height: 48px;
+            padding: 9px 10px;
+            text-align: center;
+            vertical-align: middle;
+            background: transparent;
+            border-top: 1px solid #f6d37b;
+            border-bottom: 1px solid #f6d37b;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .right-info-table tbody td:first-child {
+            border-left: 4px solid #d97706;
+            border-radius: 12px 0 0 12px;
+            background-color: rgba(255, 213, 102, 0.35);
+            color: #1f4e78;
+            text-align: left;
+            padding-left: 12px;
+            font-size: 15px !important;
+        }
+        .right-info-table tbody td:last-child {
+            border-right: 1px solid #f6d37b;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .right-info-table tbody tr.permanent-help-row {
+            background: linear-gradient(90deg, #dbeafe 0%, #eff6ff 45%, #ffffff 100%);
+        }
+        .right-info-table tbody tr.permanent-help-row td {
+            color: #0f2c47;
+            border-top: 1px solid #93c5fd;
+            border-bottom: 1px solid #93c5fd;
         }
         .right-info-table tbody tr.permanent-help-row td:first-child {
-            border-left: 1.5px solid #f59e0b;
-            background-color: #ffecb3;
+            border-left: 4px solid #1d4ed8;
+            background-color: rgba(147, 197, 253, 0.35);
+            color: #1e3a8a;
         }
         .right-info-table tbody tr.permanent-help-row td:last-child {
-            border-right: 1.5px solid #f59e0b;
-        }
-        .right-info-table tbody tr.permanent-help-row .mobile-call-link {
-            color: #0000FF;
+            border-right: 1px solid #93c5fd;
         }
 
-        /* Left & Right tables - 18px font */
         .crew-part-table thead th,
         .crew-part-table thead th.merged-full-banner,
         .crew-part-table thead th.sub-col-header,
@@ -122,7 +199,32 @@
             font-size: 18px !important;
         }
 
-        .mobile-call-link { color: #8e0000; font-weight: 700; text-decoration: underline; cursor: pointer; display: inline-block; padding: 2px 6px; border-radius: 4px; }
+        .mobile-call-link {
+            color: #0f5132;
+            background-color: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .mobile-call-link:hover {
+            background-color: #2e7d32;
+            color: #ffffff;
+            border-color: #2e7d32;
+        }
+        .right-info-table tbody tr.permanent-help-row .mobile-call-link {
+            color: #1e3a8a;
+            background-color: #dbeafe;
+            border-color: #93c5fd;
+        }
+        .empty-dash { color: #94a3b8; font-weight: 600; }
 
         .right-btn-row { width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
         .lobby-action-btn { flex: 1 1 0; height: 42px; padding: 8px 14px; border-radius: 8px; font-family: 'Cambria', Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12); }
@@ -161,7 +263,6 @@
             .main-container { height: auto; min-height: 100vh; }
             .top-section { height: auto; flex-wrap: wrap; padding: 12px 12px; gap: 6px; justify-content: center; }
 
-            /* Hide both logos on mobile view */
             .indian-logo-box,
             .vande-logo-box { display: none !important; }
 
@@ -170,16 +271,16 @@
             .center-title .english-text { font-size: 15px; }
 
             .bottom-section { height: auto; flex-direction: column; }
-            .right-section { width: 100%; order: 1; padding: 12px 10px; }
+            .right-section { width: 100%; order: 1; padding: 12px 10px; overflow-x: hidden; }
             .left-section { width: 100%; order: 2; padding: 12px 10px 24px; border-right: none; }
 
-            /* Stack DATE and SHIFT blocks vertically on mobile */
             .right-input-row { flex-direction: column; align-items: stretch; gap: 8px; }
             .input-pair-row { width: 100%; flex: none; gap: 8px; }
-            .lobby-input { height: 44px; padding: 6px 8px; font-size: clamp(13px, 4vw, 16px); }
+            .input-pair-row .lobby-input:first-child { flex: 0 0 88px; max-width: 88px; }
+            .lobby-input { height: 44px; padding: 6px 8px; font-size: clamp(13px, 3.8vw, 16px); }
 
-            /* ON DUTY STAFF stacked cards (no horizontal scroll) */
-            .right-table-wrapper { overflow-x: visible; padding: 0; margin-top: 10px; }
+            /* ON DUTY STAFF stacked cards (Mobile) */
+            .right-table-wrapper { overflow-x: hidden; padding: 0; margin-top: 10px; }
             .right-info-table,
             .right-info-table tbody { display: block; width: 100%; border-spacing: 0; }
             .right-info-table thead { display: none; }
@@ -187,13 +288,21 @@
             .right-info-table tbody tr {
                 display: flex;
                 flex-direction: column;
-                gap: 6px;
-                background-color: #fff8e1;
-                border: 1.5px solid #f59e0b;
-                border-radius: 10px;
+                gap: 7px;
+                background: linear-gradient(180deg, #fff8db 0%, #ffffff 100%);
+                border: 1px solid #f59e0b;
+                border-left: 5px solid #d97706;
+                border-radius: 12px;
                 padding: 10px 12px;
                 margin-bottom: 10px;
-                box-shadow: 0 3px 6px rgba(15, 23, 42, 0.12);
+                box-shadow: 0 3px 8px rgba(15, 23, 42, 0.10);
+                transform: none !important;
+            }
+
+            .right-info-table tbody tr.permanent-help-row {
+                background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 100%);
+                border-color: #60a5fa;
+                border-left: 5px solid #1d4ed8;
             }
 
             .right-info-table tbody tr td,
@@ -203,59 +312,56 @@
             .right-info-table tbody tr.permanent-help-row td:first-child,
             .right-info-table tbody tr.permanent-help-row td:last-child {
                 display: flex;
-                align-items: flex-start;
+                align-items: center;
                 justify-content: space-between;
                 gap: 10px;
                 width: 100%;
-                height: auto;
                 min-height: 0;
                 padding: 2px 0;
                 background: transparent !important;
                 border: none !important;
                 border-radius: 0 !important;
                 text-align: right;
-                font-size: 18px !important;
-                overflow-wrap: anywhere;
-                word-break: break-word;
+                font-size: 16px !important;
             }
 
             .right-info-table tbody tr td:first-child {
                 justify-content: flex-start;
                 font-weight: 800;
                 color: #1f4e78;
-                border-bottom: 1px dashed #f59e0b !important;
+                border-bottom: 1px solid rgba(217, 119, 6, 0.35) !important;
                 padding-bottom: 6px;
                 text-align: left;
-                font-size: 16px !important;
+                font-size: 15px !important;
+            }
+
+            .right-info-table tbody tr.permanent-help-row td:first-child {
+                color: #1e3a8a;
+                border-bottom-color: rgba(29, 78, 216, 0.3) !important;
             }
 
             .right-info-table tbody tr td:nth-child(2)::before {
                 content: "NAME";
-                font-size: 12px;
+                font-size: 11px;
                 font-weight: 700;
-                letter-spacing: 0.4px;
+                letter-spacing: 0.5px;
                 color: #64748b;
                 text-align: left;
-                flex: 0 0 68px;
-                padding-top: 3px;
+                flex: 0 0 64px;
             }
 
             .right-info-table tbody tr td:nth-child(3)::before {
                 content: "MOBILE";
-                font-size: 12px;
+                font-size: 11px;
                 font-weight: 700;
-                letter-spacing: 0.4px;
+                letter-spacing: 0.5px;
                 color: #64748b;
                 text-align: left;
-                flex: 0 0 68px;
-                padding-top: 3px;
+                flex: 0 0 64px;
             }
 
-            .right-info-table tbody tr td:empty { display: none; }
+            .mobile-call-link { padding: 3px 8px; font-size: 15px !important; }
 
-            .mobile-call-link { padding: 0; font-size: 18px !important; }
-
-            /* Left tables compact mobile spacing */
             .crew-part-table thead th,
             .crew-part-table thead th.merged-full-banner,
             .crew-part-table thead th.sub-col-header,
@@ -272,12 +378,16 @@
 <body>
     <div class="main-container">
         <header class="top-section">
-            <div class="indian-logo-box"><img src="Indian logo.jpeg" alt="Indian Railways Logo"></div>
+            <div class="indian-logo-box">
+                <img src="indian logo.jpeg" alt="Indian Railways Logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='Indian logo.jpeg';}else{this.style.display='none';}">
+            </div>
             <div class="center-title">
                 <div class="hindi-text" lang="hi">संयुक्त क्रू लॉबी [ दक्षिण पूर्व मध्य रेलवे ] शहडोल</div>
                 <div class="english-text" lang="en">Combind Crew Lobby [ South East Central Railway ] Shahdol</div>
             </div>
-            <div class="vande-logo-box"><img src="Vande_Bharat.jpeg" alt="Vande Bharat Express"></div>
+            <div class="vande-logo-box">
+                <img src="Vande_Bharat.jpeg" alt="Vande Bharat Express" onerror="this.style.display='none';">
+            </div>
         </header>
 
         <main class="bottom-section">
@@ -349,18 +459,18 @@
                     <table class="right-info-table" id="rightTable">
                         <thead><tr><th>ON DUTY STAFF</th><th>NAME</th><th>MOBILE NO.</th></tr></thead>
                         <tbody>
-                            <tr><td>CC / SHIFT</td><td></td><td></td></tr>
-                            <tr><td>CC / YARD POOL</td><td></td><td></td></tr>
-                            <tr><td>CC / L.HRS</td><td></td><td></td></tr>
-                            <tr><td>TLC / MAIN</td><td></td><td></td></tr>
-                            <tr><td>TLC / L.HRS</td><td></td><td></td></tr>
-                            <tr><td>TLC / COCHING</td><td></td><td></td></tr>
-                            <tr><td>LOCO MAINTANCE</td><td></td><td></td></tr>
-                            <tr><td>NKJ MONITORING</td><td></td><td></td></tr>
-                            <tr><td>CLI / STALLING</td><td></td><td></td></tr>
-                            <tr><td>CLI / SPARMV</td><td></td><td></td></tr>
-                            <tr><td>I/C CC - SHIFT</td><td></td><td></td></tr>
-                            <tr><td>I/C CC - LONG HRS</td><td></td><td></td></tr>
+                            <tr><td>CC / SHIFT</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>CC / YARD POOL</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>CC / L.HRS</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>TLC / MAIN</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>TLC / L.HRS</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>TLC / COCHING</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>LOCO MAINTANCE</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>NKJ MONITORING</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>CLI / STALLING</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>CLI / SPARMV</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>I/C CC - SHIFT</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
+                            <tr><td>I/C CC - LONG HRS</td><td><span class="empty-dash">—</span></td><td><span class="empty-dash">—</span></td></tr>
                             <tr class="permanent-help-row" data-permanent="true">
                                 <td>HELPLINE 24 * 7</td>
                                 <td>ELECTRIC LOCO SHED - BIA</td>
@@ -537,6 +647,16 @@
             return str;
         }
 
+        function setNameCell(cell, rawName) {
+            if (!cell) return;
+            const clean = String(rawName || "").trim().toUpperCase();
+            if (clean) {
+                cell.textContent = clean;
+            } else {
+                cell.innerHTML = `<span class="empty-dash">—</span>`;
+            }
+        }
+
         function setMobileCellLink(cell, rawMobile) {
             if (!cell) return;
             const displayMobile = String(rawMobile || "").trim();
@@ -548,6 +668,8 @@
                 link.className = "mobile-call-link";
                 link.textContent = displayMobile;
                 cell.appendChild(link);
+            } else {
+                cell.innerHTML = `<span class="empty-dash">—</span>`;
             }
         }
 
@@ -555,7 +677,10 @@
             const target = String(roleTarget || "").trim().toUpperCase();
             for (const tr of rightTableRows) {
                 const label = (tr.cells[0]?.textContent || "").trim().toUpperCase();
-                if (label === target) return (tr.cells[1]?.textContent || "").trim().toUpperCase();
+                if (label === target) {
+                    const nameText = (tr.cells[1]?.textContent || "").trim().toUpperCase();
+                    return nameText === "—" ? "" : nameText;
+                }
             }
             return "";
         }
@@ -578,7 +703,7 @@
             rightTableRows.forEach((tr, idx) => {
                 const roleLabel = tr.cells[0] ? tr.cells[0].textContent.trim().toUpperCase() : "";
                 const matched = byRole.get(roleLabel) || (roleLabel === "CLI / SPARMV" ? byRole.get("CLI / SPART") : null) || byRole.get(`__IDX_${idx}`) || { name: "", mobile: "" };
-                if (tr.cells[1]) tr.cells[1].textContent = matched.name;
+                if (tr.cells[1]) setNameCell(tr.cells[1], matched.name);
                 if (tr.cells[2]) setMobileCellLink(tr.cells[2], matched.mobile);
             });
 
@@ -837,7 +962,10 @@
 
                 const mobileVal = (mobileInput?.value || "").trim() || fallbackMobile;
                 staffEntries.push({ role: roleName, name: nameVal, mobile: mobileVal });
-                if (rightTableRows[idx]) { rightTableRows[idx].cells[1].textContent = nameVal; setMobileCellLink(rightTableRows[idx].cells[2], mobileVal); }
+                if (rightTableRows[idx]) {
+                    setNameCell(rightTableRows[idx].cells[1], nameVal);
+                    setMobileCellLink(rightTableRows[idx].cells[2], mobileVal);
+                }
             });
 
             inputBox2.value = formatDateToDDMMYYYY(dateVal);
