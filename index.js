@@ -2,8 +2,7 @@ const CADRE_SHEET_NAME = "CADRE";
 const CADRE_RANGE = "A1:E33";
 
 const TARGET_SPREADSHEET_NAME = "Lobby Performance";
-const TARGET_DATA_SHEET_NAME = "data";
-const GLANCE_SHEET_NAME = "GLANCE";
+const TARGET_DATA_SHEET_NAME = "DATA";
 const ALLOWED_SHIFT_ROLES = ["OWNER", "I/C CC - SHIFT", "I/C CC - LONG HRS"];
 
 const EXPECTED_ROLES = [
@@ -20,6 +19,12 @@ const EXPECTED_ROLES = [
   "I/C CC - SHIFT",
   "I/C CC - LONG HRS"
 ];
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
 function getTargetSpreadsheet() {
   const activeSS = SpreadsheetApp.getActiveSpreadsheet();
@@ -96,8 +101,11 @@ function getLatestShiftRecordFromDataSheet() {
     let lastNonEmptyRowNumber = null;
 
     for (let i = allValues.length - 1; i >= 0; i--) {
-      if (allValues[i].some((cell) => String(cell || "").trim() !== "")) {
-        lastNonEmptyRow = allValues[i];
+      const row = allValues[i];
+      const cellD = String(row[3] || "").trim().toUpperCase();
+      if (cellD === "CC / SHIFT") continue;
+      if (row.some((cell) => String(cell || "").trim() !== "")) {
+        lastNonEmptyRow = row;
         lastNonEmptyRowNumber = i + 2;
         break;
       }
@@ -112,7 +120,7 @@ function getLatestShiftRecordFromDataSheet() {
 
     return {
       spreadsheet: targetSS.getName(),
-      sheetName: TARGET_DATA_SHEET_NAME,
+      sheetName: dataSheet.getName(),
       rowNumber: lastNonEmptyRowNumber,
       date: String(lastNonEmptyRow[1] || "").trim(),
       shift: String(lastNonEmptyRow[2] || "").trim(),
@@ -131,9 +139,9 @@ function verifyShiftChangeAuth(auth, dataSheet) {
   }
 
   const props = PropertiesService.getScriptProperties();
-  const ownerPin = props.getProperty("OWNER_PIN") || "1234";
-  const icShiftPin = props.getProperty("IC_CC_SHIFT_PIN") || "2222";
-  const icLongPin = props.getProperty("IC_CC_LONG_PIN") || "3333";
+  const ownerPin = String(props.getProperty("OWNER_PIN") || "2520").trim();
+  const icShiftPin = String(props.getProperty("IC_CC_SHIFT_PIN") || "2222").trim();
+  const icLongPin = String(props.getProperty("IC_CC_LONG_PIN") || "3333").trim();
 
   const pin = String(auth.pin || "").trim();
   const name = String(auth.name || "").trim().toUpperCase();
@@ -147,112 +155,25 @@ function verifyShiftChangeAuth(auth, dataSheet) {
   if (pin !== expectedPin) throw new Error("Invalid I/C CC PIN.");
 
   const lastRow = dataSheet.getLastRow();
-  if (lastRow >= 2) {
-    const rowVals = dataSheet.getRange(lastRow, 1, 1, 3 + EXPECTED_ROLES.length * 2).getDisplayValues()[0];
+  const totalCols = 3 + EXPECTED_ROLES.length * 2;
+  if (lastRow >= 2 && dataSheet.getLastColumn() >= totalCols) {
+    const rowVals = dataSheet.getRange(lastRow, 1, 1, totalCols).getDisplayValues()[0];
     const roleIndex = role === "I/C CC - SHIFT" ? 10 : 11;
     const sheetDutyName = String(rowVals[3 + roleIndex * 2] || "").trim().toUpperCase();
-    if (!sheetDutyName || sheetDutyName !== name) {
+    if (sheetDutyName && sheetDutyName !== name) {
       throw new Error(`Unauthorized: Name mismatch for ${role}.`);
     }
   }
 }
 
-function normalizeColor(hexOrColor, fallbackHex) {
-  const c = String(hexOrColor || "").trim().toLowerCase();
-  return (!c || c === "transparent" || c === "#00000000" || c === "none") ? (fallbackHex || "") : c;
-}
-
-function getGlanceFormattedA1ToD() {
-  const targetSS = getTargetSpreadsheet();
-  const glanceSheet = getSheetCaseInsensitive(targetSS, GLANCE_SHEET_NAME);
-  if (!glanceSheet) throw new Error(`Sheet "${GLANCE_SHEET_NAME}" not found.`);
-
-  const lastRow = Math.max(glanceSheet.getLastRow(), 1);
-  const range = glanceSheet.getRange(1, 1, lastRow, 4);
-  const displayValues = range.getDisplayValues();
-  const rawBackgrounds = range.getBackgrounds();
-  const rawFontColors = range.getFontColors();
-  const rawFontWeights = range.getFontWeights();
-  const rawFontSizes = range.getFontSizes();
-  const rawHAligns = range.getHorizontalAlignments();
-  const rawVAligns = range.getVerticalAlignments();
-
-  const skipCells = new Set();
-  const mergeSpanMap = new Map();
-
-  range.getMergedRanges().forEach((mRange) => {
-    const r0 = mRange.getRow() - 1;
-    const c0 = mRange.getColumn() - 1;
-    const numRows = mRange.getNumRows();
-    const numCols = mRange.getNumColumns();
-    for (let r = r0; r < r0 + numRows; r++) {
-      for (let c = c0; c < c0 + numCols; c++) {
-        if (!(r === r0 && c === c0)) skipCells.add(`${r},${c}`);
-      }
-    }
-    mergeSpanMap.set(`${r0},${c0}`, { rowSpan: numRows, colSpan: numCols });
-  });
-
-  const activeRowIndices = [];
-  for (let r = 0; r < lastRow; r++) {
-    const hasText = displayValues[r].some((v) => String(v || "").trim() !== "");
-    const hasMerge = [0, 1, 2, 3].some((c) => skipCells.has(`${r},${c}`) || mergeSpanMap.has(`${r},${c}`));
-    if (hasText || hasMerge) activeRowIndices.push(r);
-  }
-
-  return {
-    activeRowIndices, displayValues, backgrounds: rawBackgrounds, fontColors: rawFontColors,
-    fontWeights: rawFontWeights, fontSizes: rawFontSizes, hAligns: rawHAligns, vAligns: rawVAligns,
-    skipCells, mergeSpanMap
-  };
-}
-
-function buildPrPdfBase64(glanceInfo, customDate, customShift) {
-  const tz = Session.getScriptTimeZone() || "Asia/Kolkata";
-  const stamp = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd_HHmm");
-  const fileName = `AT_A_GLANCE_${stamp}.pdf`;
-
-  const formatCellHtml = (str) => String(str || "").replace(/\r\n/g, "\n").split("\n")
-    .map((line) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")).join("<br>");
-
-  const bodyRowsHtml = (glanceInfo.activeRowIndices || []).map((r) => {
-    let rowCellsHtml = "";
-    for (let c = 0; c < 4; c++) {
-      if (glanceInfo.skipCells.has(`${r},${c}`)) continue;
-      const m = glanceInfo.mergeSpanMap.get(`${r},${c}`);
-      const spanAttr = `${m && m.colSpan > 1 ? ` colspan="${m.colSpan}"` : ""}${m && m.rowSpan > 1 ? ` rowspan="${m.rowSpan}"` : ""}`;
-      const bg = normalizeColor(glanceInfo.backgrounds[r][c], "#ffffff");
-      const fg = normalizeColor(glanceInfo.fontColors[r][c], "#0f172a");
-      const weight = glanceInfo.fontWeights[r][c] === "bold" ? "700" : "400";
-      const align = glanceInfo.hAligns[r][c] || (c === 0 ? "center" : "left");
-      rowCellsHtml += `<td${spanAttr} style="background-color:${bg};color:${fg};font-weight:${weight};text-align:${align};">${formatCellHtml(glanceInfo.displayValues[r][c])}</td>`;
-    }
-    return `<tr>${rowCellsHtml}</tr>`;
-  }).join("");
-
-  const htmlContent = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:A4 portrait;margin:8mm;}table{width:100%;table-layout:fixed;border-collapse:collapse;}td{border:1px solid #334155;padding:3.5px 6px;font-size:10px;}</style></head><body><table><tbody>${bodyRowsHtml}</tbody></table></body></html>`;
-  const pdfBlob = Utilities.newBlob(htmlContent, "text/html", "glance.html").getAs("application/pdf").setName(fileName);
-  return { fileName, pdfBase64: Utilities.base64Encode(pdfBlob.getBytes()), rowCount: glanceInfo.activeRowIndices.length };
-}
-
 function doGet(e) {
-  const params = e?.parameter || {};
-  if (params.action === "glancePdf") {
-    try {
-      const pdfResult = buildPrPdfBase64(getGlanceFormattedA1ToD(), params.date || "", params.shift || "");
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, ...pdfResult })).setMimeType(ContentService.MimeType.JSON);
-    } catch (err) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
-    }
-  }
-
   try {
     const ss = getTargetSpreadsheet();
     const sheet = getSheetCaseInsensitive(ss, CADRE_SHEET_NAME);
-    if (!sheet) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: `Sheet "${CADRE_SHEET_NAME}" not found.` })).setMimeType(ContentService.MimeType.JSON);
+    if (!sheet) return jsonOut({ ok: false, error: `Sheet "${CADRE_SHEET_NAME}" not found.` });
 
     const fullRangeData = sheet.getRange(CADRE_RANGE).getDisplayValues();
-    return ContentService.createTextOutput(JSON.stringify({
+    return jsonOut({
       ok: true,
       spreadsheet: ss.getName(),
       sheet: CADRE_SHEET_NAME,
@@ -272,9 +193,9 @@ function doGet(e) {
         cli: extractColumnPairDirectory(sheet, 13, 14)
       },
       updatedAt: new Date().toISOString()
-    })).setMimeType(ContentService.MimeType.JSON);
+    });
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ ok: false, error: err.message });
   }
 }
 
@@ -283,39 +204,61 @@ function doPost(e) {
   try {
     lock.waitLock(15000);
     if (!e?.postData?.contents) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Empty POST payload." })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut({ ok: false, error: "Empty POST payload." });
     }
 
     const payload = JSON.parse(e.postData.contents);
+
+    if (payload.action === "verifyAuth") {
+      const ss = getTargetSpreadsheet();
+      const sheetName = payload.sheetName || TARGET_DATA_SHEET_NAME;
+      const sheet = getSheetCaseInsensitive(ss, sheetName);
+      if (!sheet) return jsonOut({ ok: false, error: `Sheet "${sheetName}" not found.` });
+
+      verifyShiftChangeAuth(payload.auth, sheet);
+      return jsonOut({ ok: true, verified: true });
+    }
+
     if (payload.action === "shiftChange") {
       const ss = getTargetSpreadsheet();
       const sheetName = payload.sheetName || TARGET_DATA_SHEET_NAME;
       const sheet = getSheetCaseInsensitive(ss, sheetName);
-      if (!sheet) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: `Sheet "${sheetName}" not found.` })).setMimeType(ContentService.MimeType.JSON);
+      if (!sheet) return jsonOut({ ok: false, error: `Sheet "${sheetName}" not found.` });
 
       verifyShiftChangeAuth(payload.auth, sheet);
 
       const roleMap = new Map();
       (Array.isArray(payload.staff) ? payload.staff : []).forEach((item) => {
         const key = String(item.role || "").trim().toUpperCase();
-        if (key) roleMap.set(key, { name: String(item.name || "").trim().toUpperCase(), mobile: String(item.mobile || "").trim() });
+        if (key) {
+          roleMap.set(key, {
+            name: String(item.name || "").trim().toUpperCase(),
+            mobile: String(item.mobile || "").trim()
+          });
+        }
       });
 
-      const singleRow = [new Date(), String(payload.date || "").trim(), String(payload.shift || "").trim()];
+      const tz = Session.getScriptTimeZone() || "Asia/Kolkata";
+      const timestampStr = Utilities.formatDate(new Date(), tz, "dd/MM/yyyy HH:mm:ss");
+
+      const singleRow = [timestampStr, String(payload.date || "").trim(), String(payload.shift || "").trim()];
       EXPECTED_ROLES.forEach((roleLabel) => {
-        const match = roleMap.get(roleLabel.toUpperCase()) || (roleLabel === "CLI / SPARMV" ? roleMap.get("CLI / SPART") : null) || { name: "", mobile: "" };
+        const match =
+          roleMap.get(roleLabel.toUpperCase()) ||
+          (roleLabel === "CLI / SPARMV" ? roleMap.get("CLI / SPART") : null) ||
+          { name: "", mobile: "" };
         singleRow.push(match.name, match.mobile);
       });
 
       const nextRow = sheet.getLastRow() + 1;
       sheet.getRange(nextRow, 1, 1, singleRow.length).setValues([singleRow]);
 
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, rowSaved: nextRow })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut({ ok: true, rowSaved: nextRow, sheetName: sheet.getName() });
     }
 
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: `Unsupported action: ${payload.action}` })).setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ ok: false, error: `Unsupported action: ${payload.action}` });
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ ok: false, error: err.message });
   } finally {
     lock.releaseLock();
   }
